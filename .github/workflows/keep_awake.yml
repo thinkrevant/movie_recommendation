@@ -1,0 +1,25 @@
+name: Keep CineMatch awake
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # every 4 hours (times are UTC)
+  workflow_dispatch:          # adds a "Run workflow" button so you can test it by hand
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright (a browser that runs without a screen)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Visit the app
+        run: python .github/scripts/keep_awake.py
